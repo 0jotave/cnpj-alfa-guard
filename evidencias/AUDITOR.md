@@ -19,7 +19,10 @@
 
 **Este número é otimista:** quem escreveu as regras conhecia as armadilhas.
 
-## Código que não escrevemos
+## Alvos de calibração
+
+As regras foram ajustadas olhando para estes alvos. A medida oficial de precisão virá depois da matriz,
+em um repositório ainda não visto, com uma única execução e sem ajuste posterior.
 
 | Alvo | Resultado | Leitura |
 |---|---|---|

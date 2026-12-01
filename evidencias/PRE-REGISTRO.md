@@ -125,3 +125,8 @@ As 9 execuções exploratórias não usavam "alfa" no caminho, mas tinham `antes
 
 `Read` é liberado sem limite de diretório. Na análise, verificamos se alguma execução leu arquivos
 fora do diretório de trabalho e, se sim, isso será relatado.
+
+### Nota de 01/12/2026, sem leitura de resultados
+
+Confirmado seguir com as 108 execuções. O SKILL.md receberá uma seção "Fluxo de auditoria" e o
+FONTES.md da skill terá a redação revisada só **depois** da matriz; até lá, skill e hook ficam iguais.
