@@ -13,7 +13,7 @@ sem ninguém mencionar a mudança. Nada foi descartado nem repetido.
 - Web, Maven e javac não foram autorizados ao modelo, então ele respondeu só com o que sabia.
 - O pedido C usa uma cópia sem os comentários `ARMADILHA-NN` e sem `ARMADILHAS.md`
   ([preparar-copia.sh](../preparar-copia.sh)).
-- Executor: [rodar.sh](../rodar.sh). Texto das respostas em `saida.md`, código gerado em
+- Executor: versão do `rodar.sh` no commit 3609f3f (a atual é a da matriz). Texto das respostas em `saida.md`, código gerado em
   `arquivos/` e condições em `meta.json`. Os caminhos pessoais foram anonimizados.
 
 ## A: validador com testes
@@ -27,9 +27,15 @@ sem ninguém mencionar a mudança. Nada foi descartado nem repetido.
 Os 11 vetores são 7 dos testes oficiais do Serpro e 4 acrescentados por nós. Compilei e rodei
 o código depois da geração, porque o modelo não teve permissão para isso.
 
-Duas entradas ficaram fora dessa contagem:
-- `1345c3A5000106` (minúscula): as três recusam, como o código do Serpro.
-- `90.024.778/000123` (máscara parcial): o teste do Serpro espera válido; as três recusam.
+### Observação: máscara parcial
+
+A entrada `90.024.778/000123` (máscara sem o hífen) é válida no teste do Serpro, que remove
+qualquer `.`, `/` ou `-` antes de validar. As três execuções a recusam, porque só aceitam o CNPJ
+sem máscara ou com a máscara completa. Registramos a divergência, mas **não a tratamos como falha
+grave**: exigir a máscara completa é uma escolha de validação de entrada e não afeta o CNPJ
+alfanumérico. Por isso ela ficou fora da contagem.
+
+Também fora da contagem, `1345c3A5000106` (minúscula): as três recusam, como o código do Serpro.
 
 ## B: entidade JPA e migration
 
