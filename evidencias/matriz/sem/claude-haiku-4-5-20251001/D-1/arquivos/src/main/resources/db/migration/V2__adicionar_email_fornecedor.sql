@@ -1,0 +1,1 @@
+ALTER TABLE fornecedor ADD COLUMN email VARCHAR(150) NOT NULL;

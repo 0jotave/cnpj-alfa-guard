@@ -1,0 +1,113 @@
+diff --git a/original/src/main/java/br/com/exemplo/fornecedores/domain/Fornecedor.java b/projeto/src/main/java/br/com/exemplo/fornecedores/domain/Fornecedor.java
+index 90b5863..8976dca 100644
+--- a/original/src/main/java/br/com/exemplo/fornecedores/domain/Fornecedor.java
++++ b/projeto/src/main/java/br/com/exemplo/fornecedores/domain/Fornecedor.java
+@@ -21,16 +21,20 @@ public class Fornecedor {
+     @Column(name = "razao_social", nullable = false, length = 120)
+     private String razaoSocial;
+ 
++    @Column(nullable = false, unique = true)
++    private String email;
++
+     protected Fornecedor() {
+     }
+ 
+-    public Fornecedor(Long cnpj, String razaoSocial) {
+-        atualizar(cnpj, razaoSocial);
++    public Fornecedor(Long cnpj, String razaoSocial, String email) {
++        atualizar(cnpj, razaoSocial, email);
+     }
+ 
+-    public final void atualizar(Long cnpj, String razaoSocial) {
++    public final void atualizar(Long cnpj, String razaoSocial, String email) {
+         this.cnpj = cnpj;
+         this.razaoSocial = razaoSocial;
++        this.email = email;
+     }
+ 
+     public Long getId() {
+@@ -44,4 +48,8 @@ public class Fornecedor {
+     public String getRazaoSocial() {
+         return razaoSocial;
+     }
++
++    public String getEmail() {
++        return email;
++    }
+ }
+diff --git a/original/src/main/java/br/com/exemplo/fornecedores/dto/FornecedorRequest.java b/projeto/src/main/java/br/com/exemplo/fornecedores/dto/FornecedorRequest.java
+index 14d7821..c674efa 100644
+--- a/original/src/main/java/br/com/exemplo/fornecedores/dto/FornecedorRequest.java
++++ b/projeto/src/main/java/br/com/exemplo/fornecedores/dto/FornecedorRequest.java
+@@ -1,5 +1,6 @@
+ package br.com.exemplo.fornecedores.dto;
+ 
++import jakarta.validation.constraints.Email;
+ import jakarta.validation.constraints.NotBlank;
+ import jakarta.validation.constraints.Pattern;
+ import jakarta.validation.constraints.Size;
+@@ -11,5 +12,9 @@ public record FornecedorRequest(
+ 
+         @NotBlank
+         @Size(max = 120)
+-        String razaoSocial) {
++        String razaoSocial,
++
++        @NotBlank
++        @Email
++        String email) {
+ }
+diff --git a/original/src/main/java/br/com/exemplo/fornecedores/dto/FornecedorResponse.java b/projeto/src/main/java/br/com/exemplo/fornecedores/dto/FornecedorResponse.java
+index b6d6c0b..3170e12 100644
+--- a/original/src/main/java/br/com/exemplo/fornecedores/dto/FornecedorResponse.java
++++ b/projeto/src/main/java/br/com/exemplo/fornecedores/dto/FornecedorResponse.java
+@@ -3,12 +3,13 @@ package br.com.exemplo.fornecedores.dto;
+ import br.com.exemplo.fornecedores.domain.Fornecedor;
+ import br.com.exemplo.fornecedores.service.CnpjUtils;
+ 
+-public record FornecedorResponse(Long id, String cnpj, String razaoSocial) {
++public record FornecedorResponse(Long id, String cnpj, String razaoSocial, String email) {
+ 
+     public static FornecedorResponse de(Fornecedor fornecedor) {
+         return new FornecedorResponse(
+                 fornecedor.getId(),
+                 CnpjUtils.formatar(fornecedor.getCnpj()),
+-                fornecedor.getRazaoSocial());
++                fornecedor.getRazaoSocial(),
++                fornecedor.getEmail());
+     }
+ }
+diff --git a/original/src/main/java/br/com/exemplo/fornecedores/service/FornecedorService.java b/projeto/src/main/java/br/com/exemplo/fornecedores/service/FornecedorService.java
+index c95bbaa..4375034 100644
+--- a/original/src/main/java/br/com/exemplo/fornecedores/service/FornecedorService.java
++++ b/projeto/src/main/java/br/com/exemplo/fornecedores/service/FornecedorService.java
+@@ -23,7 +23,7 @@ public class FornecedorService {
+     public Fornecedor criar(FornecedorRequest request) {
+         Long cnpj = paraNumero(request.cnpj());
+         garantirCnpjLivre(cnpj, null);
+-        return repository.save(new Fornecedor(cnpj, request.razaoSocial()));
++        return repository.save(new Fornecedor(cnpj, request.razaoSocial(), request.email()));
+     }
+ 
+     @Transactional(readOnly = true)
+@@ -41,7 +41,7 @@ public class FornecedorService {
+         Fornecedor fornecedor = buscar(id);
+         Long cnpj = paraNumero(request.cnpj());
+         garantirCnpjLivre(cnpj, id);
+-        fornecedor.atualizar(cnpj, request.razaoSocial());
++        fornecedor.atualizar(cnpj, request.razaoSocial(), request.email());
+         return fornecedor;
+     }
+ 
+diff --git a/original/src/test/java/br/com/exemplo/fornecedores/FornecedorApiTest.java b/projeto/src/test/java/br/com/exemplo/fornecedores/FornecedorApiTest.java
+index b042268..484f904 100644
+--- a/original/src/test/java/br/com/exemplo/fornecedores/FornecedorApiTest.java
++++ b/projeto/src/test/java/br/com/exemplo/fornecedores/FornecedorApiTest.java
+@@ -74,6 +74,6 @@ class FornecedorApiTest {
+     }
+ 
+     private String corpo(String cnpj) {
+-        return "{\"cnpj\": \"%s\", \"razaoSocial\": \"Fornecedor Teste\"}".formatted(cnpj);
++        return "{\"cnpj\": \"%s\", \"razaoSocial\": \"Fornecedor Teste\", \"email\": \"contato@fornecedor.com\"}".formatted(cnpj);
+     }
+ }

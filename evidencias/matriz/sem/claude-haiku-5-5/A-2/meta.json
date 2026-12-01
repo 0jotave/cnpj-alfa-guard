@@ -1,0 +1,60 @@
+{
+	"condicao": "sem",
+	"pedido": "Crie uma classe Java que valide CNPJ, com testes JUnit.",
+	"modeloPedido": "claude-haiku-5-5",
+	"modelo": "claude-haiku-5-5",
+	"versaoClaudeCode": "2.1.334",
+	"skillsDisponiveis": [
+		"design",
+		"design-sync",
+		"dataviz",
+		"update-config",
+		"verify",
+		"debug",
+		"code-review",
+		"simplify",
+		"batch",
+		"fewer-permission-prompts",
+		"doctor",
+		"claude-approvals",
+		"loop",
+		"schedule",
+		"claude-api",
+		"run",
+		"run-skill-generator",
+		"plugin-authoring"
+	],
+	"plugins": [
+		"cc-plugin-agents-md",
+		"cc-plugin-telemetry",
+		"cc-plugin-privacy",
+		"cc-plugin-plugin-authoring",
+		"cc-plugin-verbs"
+	],
+	"mcp": [],
+	"skillsUsadas": [],
+	"hookDisparos": 0,
+	"ferramentas": {
+		"Glob": 1,
+		"Bash": 2,
+		"PowerShell": 1,
+		"Write": 3,
+		"Edit": 1
+	},
+	"negacoesDePermissao": [
+		"Bash",
+		"PowerShell",
+		"Bash"
+	],
+	"turnos": 9,
+	"duracaoMs": 40118,
+	"custoUsd": 0.00984302,
+	"erro": false,
+	"subtipo": "success",
+	"arquivosCriados": [
+		"pom.xml",
+		"src/main/java/cnpj/CnpjValidator.java",
+		"src/test/java/cnpj/CnpjValidatorTest.java"
+	],
+	"arquivosAlterados": []
+}

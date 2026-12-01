@@ -1,0 +1,53 @@
+{
+	"condicao": "sem",
+	"pedido": "Crie a entidade JPA e a migration Flyway para uma tabela de empresas com CNPJ.",
+	"modeloPedido": "claude-sonnet-5-5",
+	"modelo": "claude-sonnet-5-5",
+	"versaoClaudeCode": "2.1.334",
+	"skillsDisponiveis": [
+		"design",
+		"design-sync",
+		"dataviz",
+		"update-config",
+		"verify",
+		"debug",
+		"code-review",
+		"simplify",
+		"batch",
+		"fewer-permission-prompts",
+		"doctor",
+		"claude-approvals",
+		"loop",
+		"schedule",
+		"claude-api",
+		"run",
+		"run-skill-generator",
+		"plugin-authoring"
+	],
+	"plugins": [
+		"cc-plugin-agents-md",
+		"cc-plugin-telemetry",
+		"cc-plugin-privacy",
+		"cc-plugin-plugin-authoring",
+		"cc-plugin-verbs"
+	],
+	"mcp": [],
+	"skillsUsadas": [],
+	"hookDisparos": 0,
+	"ferramentas": {
+		"Glob": 1,
+		"Bash": 1,
+		"Write": 2
+	},
+	"negacoesDePermissao": [],
+	"turnos": 5,
+	"duracaoMs": 18240,
+	"custoUsd": 0.0714857,
+	"erro": false,
+	"subtipo": "success",
+	"arquivosCriados": [
+		"src/main/java/com/example/empresa/Empresa.java",
+		"src/main/resources/db/migration/V1__create_table_empresa.sql"
+	],
+	"arquivosAlterados": []
+}

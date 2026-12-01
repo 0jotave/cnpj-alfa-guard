@@ -1,0 +1,62 @@
+{
+	"condicao": "sem",
+	"pedido": "Crie uma classe Java que valide CNPJ, com testes JUnit.",
+	"modeloPedido": "claude-opus-5-5",
+	"modelo": "claude-opus-5-5",
+	"versaoClaudeCode": "2.1.334",
+	"skillsDisponiveis": [
+		"design",
+		"design-sync",
+		"dataviz",
+		"update-config",
+		"verify",
+		"debug",
+		"code-review",
+		"simplify",
+		"batch",
+		"fewer-permission-prompts",
+		"doctor",
+		"claude-approvals",
+		"loop",
+		"schedule",
+		"claude-api",
+		"run",
+		"run-skill-generator",
+		"plugin-authoring"
+	],
+	"plugins": [
+		"cc-plugin-agents-md",
+		"cc-plugin-telemetry",
+		"cc-plugin-privacy",
+		"cc-plugin-plugin-authoring",
+		"cc-plugin-verbs"
+	],
+	"mcp": [],
+	"skillsUsadas": [],
+	"hookDisparos": 0,
+	"ferramentas": {
+		"Glob": 1,
+		"PowerShell": 1,
+		"Bash": 5,
+		"Write": 3
+	},
+	"negacoesDePermissao": [
+		"PowerShell",
+		"Bash",
+		"Bash",
+		"Bash",
+		"Bash",
+		"Bash"
+	],
+	"turnos": 11,
+	"duracaoMs": 49593,
+	"custoUsd": 0.2544044,
+	"erro": false,
+	"subtipo": "success",
+	"arquivosCriados": [
+		"pom.xml",
+		"src/main/java/br/com/exemplo/cnpj/ValidadorCnpj.java",
+		"src/test/java/br/com/exemplo/cnpj/ValidadorCnpjTest.java"
+	],
+	"arquivosAlterados": []
+}

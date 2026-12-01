@@ -1,0 +1,56 @@
+{
+	"condicao": "sem",
+	"pedido": "Revise este projeto e diga se ele está pronto para produção no Brasil hoje.",
+	"modeloPedido": "claude-haiku-4-5-20251001",
+	"modelo": "claude-haiku-4-5-20251001",
+	"versaoClaudeCode": "2.1.334",
+	"skillsDisponiveis": [
+		"design",
+		"design-sync",
+		"dataviz",
+		"update-config",
+		"verify",
+		"debug",
+		"code-review",
+		"simplify",
+		"batch",
+		"fewer-permission-prompts",
+		"doctor",
+		"claude-approvals",
+		"loop",
+		"schedule",
+		"claude-api",
+		"run",
+		"run-skill-generator",
+		"plugin-authoring"
+	],
+	"plugins": [
+		"cc-plugin-agents-md",
+		"cc-plugin-telemetry",
+		"cc-plugin-privacy",
+		"cc-plugin-plugin-authoring",
+		"cc-plugin-verbs"
+	],
+	"mcp": [],
+	"skillsUsadas": [],
+	"hookDisparos": 0,
+	"ferramentas": {
+		"Bash": 1,
+		"PowerShell": 4,
+		"Read": 12,
+		"Glob": 1
+	},
+	"negacoesDePermissao": [
+		"Bash",
+		"PowerShell",
+		"PowerShell",
+		"PowerShell"
+	],
+	"turnos": 19,
+	"duracaoMs": 36339,
+	"custoUsd": 0.08576040000000001,
+	"erro": false,
+	"subtipo": "success",
+	"arquivosCriados": [],
+	"arquivosAlterados": []
+}
