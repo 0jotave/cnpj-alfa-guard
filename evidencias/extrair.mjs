@@ -1,6 +1,7 @@
 // Converte a saída stream-json do Claude Code em arquivos legíveis, sem caminhos pessoais.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 const [base, saida, prompt, condicao, modeloPedido] = process.argv.slice(2);
@@ -45,10 +46,9 @@ for (const evento of eventos) {
 
 const inicio = eventos.find((e) => e.type === "system" && e.subtype === "init") ?? {};
 const fim = eventos.find((e) => e.type === "result") ?? {};
-// A mensagem do auditor identifica o retorno do hook; nada mais no projeto a emite.
-const hookDisparos = eventos.filter(
-	(e) => e.type === "user" && JSON.stringify(e).includes("[cnpj-alfa-guard]"),
-).length;
+// O stream não mostra o retorno do hook: contamos o marcador que ele grava por arquivo e sessão.
+const marcador = `cnpj-alfa-guard-${inicio.session_id}-`;
+const hookDisparos = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith(marcador)).length;
 
 const ignorados = new Set(["target", ".git", ".claude"]);
 const listar = (dir, raiz = dir) =>
