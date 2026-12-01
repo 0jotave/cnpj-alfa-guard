@@ -11,7 +11,8 @@ base_tmp="${5:?dir temporario}"
 
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
 saida="$raiz/evidencias/matriz/$condicao/$modelo/$pedido-$execucao"
-id="$condicao-$modelo-$pedido-$execucao"
+# O modelo vê o caminho de trabalho: o nome não pode revelar o tema nem a condição.
+id="$(printf %s "$condicao-$modelo-$pedido-$execucao" | sha256sum | cut -c1-10)"
 trabalho="$base_tmp/$id/projeto"
 original="$base_tmp/$id/original"
 
@@ -64,6 +65,6 @@ done
 		--permission-mode acceptEdits \
 		--allowedTools "Read,Write,Edit,Glob,Grep,Skill,Bash(bash .claude/skills/cnpj-alfanumerico/scripts/auditar.sh:*)" \
 		--output-format stream-json --verbose < /dev/null
-) > "$base_tmp/$id/saida.jsonl" 2> "$base_tmp/$id/erros.txt" || echo "$id: claude saiu com erro" >&2
+) > "$base_tmp/$id/saida.jsonl" 2> "$base_tmp/$id/erros.txt" || echo "$condicao $modelo $pedido-$execucao: claude saiu com erro" >&2
 
 node "$raiz/evidencias/extrair.mjs" "$base_tmp/$id" "$saida" "$prompt" "$condicao" "$modelo"

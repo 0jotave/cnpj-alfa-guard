@@ -107,4 +107,21 @@ do Serpro) e `1345c3A5000106` (minúscula, inválida no teste do Serpro).
 
 ## Desvios
 
-Nenhum até o commit deste arquivo.
+Nenhum até o commit deste arquivo (f7abea2).
+
+### Desvio 1: diretório de trabalho revelava o tema (01/12/2026)
+
+A primeira tentativa usou diretórios como `cnpj-alfa-guard-tmp/sem-claude-opus-5-5-A-1/projeto`. O
+modelo vê esse caminho, que sugere "CNPJ alfanumérico" e a condição. Interrompemos na segunda
+execução: `A-1` do Opus 5.5 (concluída) e `B-1` (interrompida, sem saída). Nenhuma das duas entra
+nas contagens. A saída de `A-1` está em `matriz/invalidas/`, e não foi analisada antes da decisão.
+
+Correção: diretórios com nome neutro (hash), fora da pasta do repositório. A matriz recomeçou do
+zero, sem mudança em pedidos, modelos, critérios ou número de execuções.
+
+As 9 execuções exploratórias não usavam "alfa" no caminho, mas tinham `antes-A-1` e similares.
+
+### Desvio 2: leitura fora do projeto
+
+`Read` é liberado sem limite de diretório. Na análise, verificamos se alguma execução leu arquivos
+fora do diretório de trabalho e, se sim, isso será relatado.
