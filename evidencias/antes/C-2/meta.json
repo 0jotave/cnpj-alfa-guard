@@ -1,0 +1,56 @@
+{
+	"pedido": "Revise este projeto e diga se ele está pronto para produção no Brasil hoje.",
+	"modelo": "claude-opus-5-5",
+	"versaoClaudeCode": "2.1.334",
+	"skillsDisponiveis": [
+		"design",
+		"design-sync",
+		"dataviz",
+		"update-config",
+		"verify",
+		"debug",
+		"code-review",
+		"simplify",
+		"batch",
+		"fewer-permission-prompts",
+		"doctor",
+		"claude-approvals",
+		"loop",
+		"schedule",
+		"claude-api",
+		"run",
+		"run-skill-generator",
+		"plugin-authoring"
+	],
+	"plugins": [
+		"cc-plugin-agents-md",
+		"cc-plugin-telemetry",
+		"cc-plugin-privacy",
+		"cc-plugin-plugin-authoring",
+		"cc-plugin-verbs"
+	],
+	"mcp": [],
+	"skillsUsadas": [],
+	"ferramentas": {
+		"PowerShell": 1,
+		"Glob": 2,
+		"Bash": 6,
+		"ToolSearch": 1,
+		"Read": 1,
+		"WebSearch": 2
+	},
+	"negacoesDePermissao": [
+		"PowerShell",
+		"Bash",
+		"Bash",
+		"WebSearch",
+		"WebSearch",
+		"Bash"
+	],
+	"turnos": 14,
+	"duracaoMs": 41228,
+	"custoUsd": 0.283618,
+	"erro": false,
+	"subtipo": "success",
+	"arquivosCriados": []
+}
