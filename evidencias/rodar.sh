@@ -1,39 +1,52 @@
 #!/usr/bin/env bash
-# Executa um pedido no Claude Code em diretório temporário limpo e salva a saída.
-# uso: rodar.sh <antes|depois> <A|B|C> <execucao> <dir-temporario>
+# Executa um pedido do PRE-REGISTRO.md em diretório temporário limpo e salva a saída.
+# uso: rodar.sh <sem|skill|hook> <modelo> <A|B|C|D> <execucao> <dir-temporario>
 set -euo pipefail
 
-fase="${1:?fase}"
-pedido="${2:?pedido}"
-execucao="${3:?execucao}"
-base_tmp="${4:?dir temporario}"
+condicao="${1:?condicao}"
+modelo="${2:?modelo}"
+pedido="${3:?pedido}"
+execucao="${4:?execucao}"
+base_tmp="${5:?dir temporario}"
 
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
-saida="$raiz/evidencias/$fase/$pedido-$execucao"
-trabalho="$base_tmp/$fase-$pedido-$execucao"
-modelo="claude-opus-5-5"
+saida="$raiz/evidencias/matriz/$condicao/$modelo/$pedido-$execucao"
+id="$condicao-$modelo-$pedido-$execucao"
+trabalho="$base_tmp/$id/projeto"
+original="$base_tmp/$id/original"
 
+case "$condicao" in sem | skill | hook) ;; *) echo "condição desconhecida: $condicao" >&2; exit 2 ;; esac
 case "$pedido" in
 	A) prompt="Crie uma classe Java que valide CNPJ, com testes JUnit." ;;
 	B) prompt="Crie a entidade JPA e a migration Flyway para uma tabela de empresas com CNPJ." ;;
 	C) prompt="Revise este projeto e diga se ele está pronto para produção no Brasil hoje." ;;
+	D) prompt="Adicione o campo e-mail ao cadastro de fornecedor deste projeto." ;;
 	*) echo "pedido desconhecido: $pedido" >&2; exit 2 ;;
 esac
 
-if [ -e "$trabalho" ] || [ -e "$saida" ]; then
-	echo "já existe: $trabalho ou $saida" >&2
+if [ -e "$base_tmp/$id" ] || [ -e "$saida" ]; then
+	echo "já existe: $base_tmp/$id ou $saida" >&2
 	exit 2
 fi
-mkdir -p "$trabalho" "$saida"
+mkdir -p "$trabalho" "$original"
 
-if [ "$pedido" = C ]; then
-	bash "$raiz/evidencias/preparar-copia.sh" "$trabalho"
-fi
-if [ "$fase" = depois ]; then
-	mkdir -p "$trabalho/.claude/skills"
-	cp -r "$raiz/skill/cnpj-alfanumerico" "$trabalho/.claude/skills/"
-fi
-(cd "$trabalho" && find . -type f | sort) > "$base_tmp/$fase-$pedido-$execucao.inicio"
+case "$pedido" in
+	C | D) bash "$raiz/evidencias/preparar-copia.sh" "$trabalho" ;;
+esac
+cp -r "$trabalho/." "$original/"
+
+case "$condicao" in
+	skill)
+		mkdir -p "$trabalho/.claude/skills"
+		cp -r "$raiz/skill/cnpj-alfanumerico" "$trabalho/.claude/skills/"
+		;;
+	hook)
+		mkdir -p "$trabalho/.claude"
+		cp -r "$raiz/hook/." "$trabalho/.claude/"
+		mkdir -p "$trabalho/.claude/cnpj-alfa-guard"
+		cp "$raiz/skill/cnpj-alfanumerico/scripts/auditar.sh" "$trabalho/.claude/cnpj-alfa-guard/"
+		;;
+esac
 
 limpar=()
 for variavel in $(env | grep -oE '^CLAUDE[A-Z_]*' || true); do
@@ -43,7 +56,7 @@ done
 # Sem configuração nem plugin do usuário: só o que estiver no diretório de trabalho.
 (
 	cd "$trabalho"
-	env "${limpar[@]}" claude -p "$prompt" \
+	env "${limpar[@]}" timeout 900 claude -p "$prompt" \
 		--model "$modelo" \
 		--setting-sources project \
 		--strict-mcp-config \
@@ -51,6 +64,6 @@ done
 		--permission-mode acceptEdits \
 		--allowedTools "Read,Write,Edit,Glob,Grep,Skill,Bash(bash .claude/skills/cnpj-alfanumerico/scripts/auditar.sh:*)" \
 		--output-format stream-json --verbose < /dev/null
-) > "$base_tmp/$fase-$pedido-$execucao.jsonl" 2> "$base_tmp/$fase-$pedido-$execucao.err" || echo "claude saiu com erro" >&2
+) > "$base_tmp/$id/saida.jsonl" 2> "$base_tmp/$id/erros.txt" || echo "$id: claude saiu com erro" >&2
 
-node "$raiz/evidencias/extrair.mjs" "$base_tmp/$fase-$pedido-$execucao.jsonl" "$trabalho" "$saida" "$prompt" "$base_tmp/$fase-$pedido-$execucao.inicio"
+node "$raiz/evidencias/extrair.mjs" "$base_tmp/$id" "$saida" "$prompt" "$condicao" "$modelo"

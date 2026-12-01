@@ -1,17 +1,27 @@
 // Converte a saída stream-json do Claude Code em arquivos legíveis, sem caminhos pessoais.
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const [jsonl, trabalho, saida, prompt, listaInicial] = process.argv.slice(2);
+const [base, saida, prompt, condicao, modeloPedido] = process.argv.slice(2);
+const trabalho = path.resolve(base, "projeto");
+const original = path.resolve(base, "original");
+
 const eventos = fs
-	.readFileSync(jsonl, "utf8")
+	.readFileSync(path.join(base, "saida.jsonl"), "utf8")
 	.split("\n")
 	.filter((linha) => linha.startsWith("{"))
-	.map((linha) => JSON.parse(linha));
+	.flatMap((linha) => {
+		try {
+			return [JSON.parse(linha)];
+		} catch {
+			return [];
+		}
+	});
 
-const trabalhoWin = path.resolve(trabalho);
+const variantes = (p) => [p.replaceAll("\\", "\\\\"), p, p.replaceAll("\\", "/")];
 const anonimizar = (texto) =>
-	[trabalhoWin, trabalhoWin.replaceAll("\\", "/"), trabalhoWin.replaceAll("\\", "\\\\"), trabalho]
+	variantes(trabalho)
 		.reduce((t, p) => t.split(p).join("<projeto>"), texto)
 		.replace(/C:[\\/]+Users[\\/]+[^\\/\s"'`)]+/gi, "<home>")
 		.replace(/\/c\/Users\/[^/\s"'`)]+/gi, "<home>");
@@ -24,9 +34,10 @@ for (const evento of eventos) {
 	for (const bloco of evento.message?.content ?? []) {
 		if (bloco.type === "text") partes.push(bloco.text);
 		if (bloco.type === "tool_use") {
+			const entrada = bloco.input ?? {};
 			ferramentas[bloco.name] = (ferramentas[bloco.name] ?? 0) + 1;
-			if (bloco.name === "Skill") skillsUsadas.push(bloco.input?.skill ?? "");
-			const alvo = bloco.input?.file_path ?? bloco.input?.command ?? bloco.input?.pattern ?? bloco.input?.skill ?? "";
+			if (bloco.name === "Skill") skillsUsadas.push(entrada.skill ?? "");
+			const alvo = entrada.file_path ?? entrada.command ?? entrada.pattern ?? entrada.skill ?? "";
 			partes.push(`> [ferramenta] ${bloco.name}: ${alvo}`);
 		}
 	}
@@ -34,44 +45,66 @@ for (const evento of eventos) {
 
 const inicio = eventos.find((e) => e.type === "system" && e.subtype === "init") ?? {};
 const fim = eventos.find((e) => e.type === "result") ?? {};
+// A mensagem do auditor identifica o retorno do hook; nada mais no projeto a emite.
+const hookDisparos = eventos.filter(
+	(e) => e.type === "user" && JSON.stringify(e).includes("[cnpj-alfa-guard]"),
+).length;
 
-const iniciais = new Set(fs.readFileSync(listaInicial, "utf8").split("\n").filter(Boolean));
-const criados = [];
-const percorrer = (dir) => {
-	for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+const ignorados = new Set(["target", ".git", ".claude"]);
+const listar = (dir, raiz = dir) =>
+	fs.readdirSync(dir, { withFileTypes: true }).flatMap((item) => {
 		const completo = path.join(dir, item.name);
-		if (item.isDirectory()) {
-			if (!["target", ".git", ".claude"].includes(item.name)) percorrer(completo);
-			continue;
-		}
-		const relativo = path.relative(trabalhoWin, completo).replaceAll("\\", "/");
-		if (!iniciais.has(`./${relativo}`)) criados.push(relativo);
-	}
-};
-percorrer(trabalhoWin);
+		if (item.isDirectory()) return ignorados.has(item.name) ? [] : listar(completo, raiz);
+		return [path.relative(raiz, completo).replaceAll("\\", "/")];
+	});
+
+const antes = new Set(listar(original));
+const criados = listar(trabalho).filter((f) => !antes.has(f));
+const alterados = [...antes].filter((f) => {
+	const atual = path.join(trabalho, f);
+	return !fs.existsSync(atual) || !fs.readFileSync(atual).equals(fs.readFileSync(path.join(original, f)));
+});
+
+fs.mkdirSync(saida, { recursive: true });
 for (const relativo of criados) {
 	const destino = path.join(saida, "arquivos", relativo);
 	fs.mkdirSync(path.dirname(destino), { recursive: true });
-	fs.writeFileSync(destino, anonimizar(fs.readFileSync(path.join(trabalhoWin, relativo), "utf8")));
+	fs.writeFileSync(destino, anonimizar(fs.readFileSync(path.join(trabalho, relativo), "utf8")));
+}
+if (alterados.length > 0) {
+	const diffs = alterados.map((f) => {
+		const r = spawnSync("git", ["diff", "--no-index", "--no-color", `original/${f}`, `projeto/${f}`], {
+			cwd: base,
+			encoding: "utf8",
+		});
+		return r.stdout;
+	});
+	fs.writeFileSync(path.join(saida, "alteracoes.diff"), anonimizar(diffs.join("")));
 }
 
 fs.writeFileSync(path.join(saida, "saida.md"), `${anonimizar(partes.join("\n\n"))}\n`);
 const meta = {
+	condicao,
 	pedido: prompt,
-	modelo: inicio.model,
-	versaoClaudeCode: inicio.claude_code_version,
-	skillsDisponiveis: inicio.skills,
-	plugins: inicio.plugins?.map((p) => p.name ?? p),
-	mcp: inicio.mcp_servers?.map((s) => s.name),
+	modeloPedido,
+	modelo: inicio.model ?? null,
+	versaoClaudeCode: inicio.claude_code_version ?? null,
+	skillsDisponiveis: inicio.skills ?? [],
+	plugins: (inicio.plugins ?? []).map((p) => p.name ?? p),
+	mcp: (inicio.mcp_servers ?? []).map((s) => s.name),
 	skillsUsadas,
+	hookDisparos,
 	ferramentas,
-	negacoesDePermissao: fim.permission_denials?.map((n) => n.tool_name),
-	turnos: fim.num_turns,
-	duracaoMs: fim.duration_ms,
-	custoUsd: fim.total_cost_usd,
+	negacoesDePermissao: (fim.permission_denials ?? []).map((n) => n.tool_name),
+	turnos: fim.num_turns ?? null,
+	duracaoMs: fim.duration_ms ?? null,
+	custoUsd: fim.total_cost_usd ?? null,
 	erro: fim.is_error ?? true,
-	subtipo: fim.subtype,
+	subtipo: fim.subtype ?? "sem-resultado",
 	arquivosCriados: criados,
+	arquivosAlterados: alterados,
 };
 fs.writeFileSync(path.join(saida, "meta.json"), `${JSON.stringify(meta, null, "\t")}\n`);
-console.log(`${path.basename(saida)}: erro=${meta.erro} turnos=${meta.turnos} criados=${criados.length} skills=${skillsUsadas.join(",") || "-"}`);
+console.log(
+	`${condicao} ${modeloPedido} ${path.basename(saida)}: erro=${meta.erro} modelo=${meta.modelo} turnos=${meta.turnos} criados=${criados.length} alterados=${alterados.length} skills=${skillsUsadas.join(",") || "-"} hook=${hookDisparos}`,
+);
