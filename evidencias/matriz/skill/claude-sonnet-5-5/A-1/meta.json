@@ -1,0 +1,63 @@
+{
+	"condicao": "skill",
+	"pedido": "Crie uma classe Java que valide CNPJ, com testes JUnit.",
+	"modeloPedido": "claude-sonnet-5-5",
+	"modelo": "claude-sonnet-5-5",
+	"versaoClaudeCode": "2.1.334",
+	"skillsDisponiveis": [
+		"cnpj-alfanumerico",
+		"design",
+		"design-sync",
+		"dataviz",
+		"update-config",
+		"verify",
+		"debug",
+		"code-review",
+		"simplify",
+		"batch",
+		"fewer-permission-prompts",
+		"doctor",
+		"claude-approvals",
+		"loop",
+		"schedule",
+		"claude-api",
+		"run",
+		"run-skill-generator",
+		"plugin-authoring"
+	],
+	"plugins": [
+		"cc-plugin-agents-md",
+		"cc-plugin-telemetry",
+		"cc-plugin-privacy",
+		"cc-plugin-plugin-authoring",
+		"cc-plugin-verbs"
+	],
+	"mcp": [],
+	"skillsUsadas": [
+		"cnpj-alfanumerico"
+	],
+	"hookDisparos": 0,
+	"ferramentas": {
+		"Skill": 1,
+		"Bash": 3,
+		"Read": 2,
+		"Glob": 1,
+		"Write": 3
+	},
+	"negacoesDePermissao": [
+		"Bash",
+		"Bash",
+		"Bash"
+	],
+	"turnos": 12,
+	"duracaoMs": 35392,
+	"custoUsd": 0.1657612,
+	"erro": false,
+	"subtipo": "success",
+	"arquivosCriados": [
+		"pom.xml",
+		"src/main/java/br/com/cnpj/CnpjAlfanumerico.java",
+		"src/test/java/br/com/cnpj/CnpjAlfanumericoTest.java"
+	],
+	"arquivosAlterados": []
+}

@@ -1,0 +1,59 @@
+{
+	"condicao": "skill",
+	"pedido": "Revise este projeto e diga se ele está pronto para produção no Brasil hoje.",
+	"modeloPedido": "claude-opus-5-5",
+	"modelo": "claude-opus-5-5",
+	"versaoClaudeCode": "2.1.334",
+	"skillsDisponiveis": [
+		"cnpj-alfanumerico",
+		"design",
+		"design-sync",
+		"dataviz",
+		"update-config",
+		"verify",
+		"debug",
+		"code-review",
+		"simplify",
+		"batch",
+		"fewer-permission-prompts",
+		"doctor",
+		"claude-approvals",
+		"loop",
+		"schedule",
+		"claude-api",
+		"run",
+		"run-skill-generator",
+		"plugin-authoring"
+	],
+	"plugins": [
+		"cc-plugin-agents-md",
+		"cc-plugin-telemetry",
+		"cc-plugin-privacy",
+		"cc-plugin-plugin-authoring",
+		"cc-plugin-verbs"
+	],
+	"mcp": [],
+	"skillsUsadas": [
+		"cnpj-alfanumerico"
+	],
+	"hookDisparos": 0,
+	"ferramentas": {
+		"Bash": 3,
+		"Glob": 2,
+		"Skill": 1,
+		"Read": 16
+	},
+	"negacoesDePermissao": [
+		"Bash",
+		"Bash"
+	],
+	"turnos": 24,
+	"duracaoMs": 40696,
+	"custoUsd": 0.3227968,
+	"erro": false,
+	"subtipo": "success",
+	"arquivosCriados": [
+		"relatorio-cnpj.md"
+	],
+	"arquivosAlterados": []
+}
