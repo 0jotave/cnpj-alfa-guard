@@ -25,7 +25,8 @@ const anonimizar = (texto) =>
 	variantes(trabalho)
 		.reduce((t, p) => t.split(p).join("<projeto>"), texto)
 		.replace(/C:[\\/]+Users[\\/]+[^\\/\s"'`)]+/gi, "<home>")
-		.replace(/\/c\/Users\/[^/\s"'`)]+/gi, "<home>");
+		.replace(/\/c\/Users\/[^/\s"'`)]+/gi, "<home>")
+		.replace(/C--Users-[^-\s"'`]+-/gi, "<home>-");
 
 const partes = [];
 const ferramentas = {};
